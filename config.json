@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "_readme": "【说明】带下划线前缀的键只是中文注释，程序会忽略。user 是用户配置，coreLogic 是核心逻辑参数。修改前请先运行 npm run check 验证；敏感信息不要写入本文件。",
+
+  "user": {
+    "_comment_courseUrl": "【用途】课程入口 URL；【格式】必须是 https:// 开头的完整网址；【修改】复制你浏览器中该课程的视频页或旧版学习日志页网址。不要写入密码、Cookie 或 Token。",
+    "courseUrl": "https://changjiang.yuketang.cn/v2/web/studentLog/YOUR_CLASSROOM_ID?tab=unfinished",
+
+    "browser": {
+      "_comment_cdpEndpoint": "【用途】Playwright 连接的浏览器调试地址；【格式】http://主机:端口；【修改】与 npm run browser 使用的调试端口保持一致。",
+      "cdpEndpoint": "http://127.0.0.1:9222",
+      "_comment_profileDir": "【用途】独立浏览器配置目录，用于保存登录状态；【格式】相对项目根目录的路径；【修改】保持默认即可，该目录已被 .gitignore 排除。",
+      "profileDir": ".browser-profile",
+      "_comment_executablePath": "【用途】启动独立浏览器时使用的 Edge/Chrome 可执行文件；【格式】绝对路径字符串，Windows 反斜杠需双写为 \\\\；【修改】如安装位置不同，改为你的 msedge.exe 或 chrome.exe 实际路径。",
+      "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    },
+
+    "selectors": {
+      "_comment_courseTree": "【用途】定位课程知识树根节点；【格式】CSS 选择器；【修改】页面改版导致目录消失时，在 DevTools 中检查新的目录根节点并替换。",
+      "courseTree": ".learning-space-student-chapter-nav",
+      "_comment_leafItem": "【用途】定位知识树中每个知识点条目；【格式】CSS 选择器，按文档顺序对应实际课程顺序；【修改】选择器变化时替换，必须能匹配全部 108 个知识点条目。",
+      "leafItem": ".learning-space-student-chapter-nav .leaf-item",
+      "_comment_leafTag": "【用途】读取知识点类型（视频、图文、考试等）；【格式】相对于 leafItem 的 CSS 选择器；【修改】仅当条目内部结构变化时修改。",
+      "leafTag": ".leaf-item-tag",
+      "_comment_leafTitle": "【用途】读取知识点标题并定位要点击的文字；【格式】相对于 leafItem 的 CSS 选择器；【修改】页面改版导致标题读不到时替换。",
+      "leafTitle": ".leaf-item-title",
+      "_comment_completedMarker": "【用途】判断知识点是否已完成。存在该元素=已完成，不存在=未完成；【格式】相对于 leafItem 的 CSS 选择器；【修改】若平台更换完成图标类名，用新的唯一类名替换。",
+      "completedMarker": ".leaf-item-status .icon-yuanquangou-mianzhuang",
+      "_comment_activeLeaf": "【用途】识别当前选中的知识点；【格式】CSS 选择器；【修改】通常保持默认。",
+      "activeLeaf": ".leaf-item.is-active",
+      "_comment_unitTitle": "【用途】读取播放器上方当前知识点标题，用于确认切换正确；【格式】CSS 选择器；【修改】若标题区域改版，替换为显示当前知识点标题的元素。",
+      "unitTitle": ".unit-title",
+      "_comment_video": "【用途】定位当前 HTML5 <video> 播放器；【格式】CSS 选择器；【修改】站点换播放器时，在 DevTools 中确认新的 video 元素选择器。",
+      "video": "#video-box video",
+      "_comment_playButton": "【用途】点击以开始或恢复播放（使用网站原生播放按钮，不直接伪造播放事件）；【格式】CSS 选择器；【修改】仅当播放器控件改版时替换。",
+      "playButton": ".xt_video_player_play_btn",
+      "_comment_speedButton": "【用途】打开播放器原生倍速菜单的控件；【格式】CSS 选择器；【修改】仅当倍速控件改版时替换。",
+      "speedButton": ".xt_video_player_speed",
+      "_comment_speedLabel": "【用途】读取当前倍速文字；【格式】相对于 speedButton 的 CSS 选择器；【修改】通常保持默认。",
+      "speedLabel": ".xt_video_player_common_value",
+      "_comment_speedOption": "【用途】在倍速菜单内选择目标速度；【格式】相对于 speedButton 的 CSS 选择器，{speed} 会替换为数字（如 2、1.5）；【修改】保持 {speed} 占位符，只改周围的选择器。",
+      "speedOption": "li[data-speed=\"{speed}\"]",
+      "_comment_playerAlert": "【用途】读取播放器错误提示（如加载失败）；【格式】CSS 选择器；【修改】提示框改版时替换。",
+      "playerAlert": ".xt_alerttext",
+      "_comment_legacyUnfinishedItem": "【用途】仅当入口是旧版学习日志页时，定位“未完成”列表中的任务行；【格式】CSS 选择器；【修改】仅旧版入口页面改版时替换。",
+      "legacyUnfinishedItem": ".unfinished-study__list > .unfinished-study__item",
+      "_comment_legacyType": "【用途】读取旧版任务行类型，以挑选第一个视频进入新版学习空间；【格式】相对于 legacyUnfinishedItem 的 CSS 选择器；【修改】通常保持默认。",
+      "legacyType": ".unfinished-study__type-text",
+      "_comment_legacyGoButton": "【用途】点击旧版任务行的进入按钮；【格式】相对于 legacyUnfinishedItem 的 CSS 选择器；【修改】通常保持默认。",
+      "legacyGoButton": ".unfinished-study__arrow"
+    },
+
+    "manualIntervention": {
+      "_comment_urlIncludes": "【用途】URL 含下列任一文本时，判定为登录页/验证页并要求人工处理；【格式】字符串数组，区分大小写；【修改】只添加登录或验证页面独有的路径片段，不要写泛化的 '/'。",
+      "urlIncludes": [
+        "/web/?next=",
+        "/login"
+      ],
+      "_comment_textMarkers": "【用途】可见页面文字含下列任一标记时暂停并交还人工处理；【格式】中文字符串数组；【修改】按平台实际验证文案增删，保持文案足够具体以避免误判课程正文。",
+      "textMarkers": [
+        "请完成安全验证",
+        "请完成验证",
+        "拖动滑块",
+        "滑块验证",
+        "验证码",
+        "登录已失效",
+        "请重新登录"
+      ]
+    },
+
+    "timeoutsMs": {
+      "_comment_pageLoadTimeoutMs": "【用途】连接浏览器、打开课程入口、等待课程目录出现的总超时；【格式】正整数，毫秒；【修改】网络慢时可调大，建议 15000–120000。",
+      "pageLoadTimeoutMs": 30000,
+      "_comment_videoLoadTimeoutMs": "【用途】切换到知识点后，等待 video 元素、元数据和时长就绪的最长时间；【格式】正整数，毫秒；【修改】网络慢时调大，建议 15000–120000。",
+      "videoLoadTimeoutMs": 30000,
+      "_comment_videoPlaybackTimeoutMs": "【用途】单个视频允许播放的最长墙钟时间，防止无声卡死导致无限运行；【格式】正整数，毫秒；【修改】应大于最长视频在目标倍速下的时长，默认 90 分钟。",
+      "videoPlaybackTimeoutMs": 5400000,
+      "_comment_completionStatusTimeoutMs": "【用途】视频触发 ended 后，等待目录出现“已完成”标记的最长时间；【格式】正整数，毫秒；【修改】网络提交慢时可调大，建议 10000–120000。",
+      "completionStatusTimeoutMs": 30000,
+      "_comment_completionPollIntervalMs": "【用途】等待“已完成”标记时的读取间隔；【格式】正整数，毫秒；【修改】建议 500–3000，仅用于结束后的状态确认。",
+      "completionPollIntervalMs": 1000,
+      "_comment_playbackProgressCheckMs": "【用途】启动播放后，验证时间确实前进的观测窗口；【格式】正整数，毫秒；【修改】建议 1000–5000，过短可能误判缓冲。",
+      "playbackProgressCheckMs": 2000,
+      "_comment_loadPollIntervalMs": "【用途】等待目录/播放器加载时的读取间隔；【格式】正整数，毫秒；【修改】建议 250–1000。",
+      "loadPollIntervalMs": 500
+    },
+
+    "retries": {
+      "_comment_maxPerVideo": "【用途】每个视频失败后最多重试几次（不含首次尝试）；【格式】非负整数；【修改】默认 3 次，0 表示不重试；达到上限会停止并报错，不会无限循环。",
+      "maxPerVideo": 3,
+      "_comment_baseDelayMs": "【用途】首次重试前等待时间，后续按 backoffFactor 递增；【格式】非负整数，毫秒；【修改】网络不稳可改为 5000。",
+      "baseDelayMs": 3000,
+      "_comment_backoffFactor": "【用途】重试等待时间的递增倍数；【格式】大于等于 1 的数字；【修改】默认 1.5，即 3s、4.5s、6.75s。",
+      "backoffFactor": 1.5,
+      "_comment_maxDelayMs": "【用途】单次重试等待时间上限；【格式】非负整数，毫秒；【修改】默认 30000。",
+      "maxDelayMs": 30000
+    }
+  },
+
+  "coreLogic": {
+    "_comment_order": "【用途】选择待播放视频的排队顺序；【格式】curriculumOrder=从知识树最前面开始按目录顺序；continueFromActive=从当前选中项开始向后，到末尾后回到开头补播；【修改】默认 curriculumOrder，续播当前学习位置用 continueFromActive。",
+    "order": "curriculumOrder",
+    "_comment_targetSpeed": "【用途】期望播放倍速，必须使用播放器界面提供的倍速；【格式】数字，当前站点支持 0.5 / 1 / 1.25 / 1.5 / 2；【修改】1 表示原速；2 表示播放器原生 2 倍速。脚本不会直接写 currentTime 或伪造事件。",
+    "targetSpeed": 1,
+    "_comment_requireTargetSpeed": "【用途】是否要求倍速切换成功后继续；【格式】true/false；【修改】true 时若所选倍速不可用会按异常处理并重试，不会悄悄降速运行。",
+    "requireTargetSpeed": true,
+    "_comment_videoTypeText": "【用途】区分视频知识点的标签文字；【格式】与目录条目类型文字完全一致；【修改】默认“视频”，只有平台更改类型名称时修改。",
+    "videoTypeText": "视频",
+    "_comment_endedEvent": "【用途】判断视频自然播放结束的 HTML5 Video 事件名；【格式】浏览器事件名字符串；【修改】默认 ended，通常无需修改。",
+    "endedEvent": "ended",
+    "_comment_mediaErrorEvent": "【用途】播放器媒体出错事件名；【格式】浏览器事件名字符串；【修改】默认 error，通常无需修改。",
+    "mediaErrorEvent": "error",
+    "_comment_healthCheckIntervalMs": "【用途】视频播放期间低频健康检查（状态、卡顿、页面异常）的间隔；【格式】正整数，毫秒；【修改】默认 15000；结束判断不依赖此轮询，而由 ended 事件立即触发。",
+    "healthCheckIntervalMs": 15000,
+    "_comment_stallTimeoutMs": "【用途】未暂停但 currentTime 持续多久不前进时，判定播放卡住并重试；【格式】正整数，毫秒；【修改】默认 60000，网络差可调大。",
+    "stallTimeoutMs": 60000,
+    "_comment_pauseGraceMs": "【用途】发现视频意外暂停后，等待多久再自动点击播放恢复；【格式】正整数，毫秒；【修改】默认 8000，避免把短暂缓冲误当成暂停。",
+    "pauseGraceMs": 8000,
+    "_comment_maxResumeAttempts": "【用途】同一视频播放中最多自动恢复播放的次数；【格式】非负整数；【修改】默认 2，超过则交给外层重试/报错，避免无限点击。",
+    "maxResumeAttempts": 2,
+    "_comment_maxProgressBackwardSeconds": "【用途】允许的正常进度回退误差；明显倒退视为异常并重试；【格式】非负数字，秒；【修改】默认 3，脚本本身不执行任何拖动进度操作。",
+    "maxProgressBackwardSeconds": 3
+  }
+}

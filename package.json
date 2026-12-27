@@ -1,0 +1,20 @@
+{
+  "name": "changjiang-yuketang-autoplayer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "长江雨课堂课程视频自动连续播放工具（配置分离、事件驱动、可恢复）",
+  "scripts": {
+    "browser": "node src/cli.js browser",
+    "check": "node src/cli.js check",
+    "inspect": "node src/cli.js inspect",
+    "run": "node src/cli.js run",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
