@@ -4,6 +4,8 @@
 
 > **使用边界**：工具只做两件正常用户也会做的事——点击知识点、点击网站原生播放器控件。它**不修改 `currentTime`、不拖动进度条、不伪造媒体事件、不调用学习记录写入接口、不绕过登录或验证码**。请仅用于辅助自己按顺序观看已合法选修的课程，并遵守学校及平台的学习规范。考试、图文阅读、课堂签到等非视频任务不在本工具范围内。
 
+> **下载 Release 1.0（v1.0.0）**：[GitHub Releases 页面](https://github.com/Rui757/changjiang-yuketang-autoplayer/releases/tag/v1.0.0) · [直接下载 Windows 发布包](https://github.com/Rui757/changjiang-yuketang-autoplayer/releases/download/v1.0.0/changjiang-yuketang-autoplayer-v1.0.0.zip) · [SHA-256 校验文件](https://github.com/Rui757/changjiang-yuketang-autoplayer/releases/download/v1.0.0/changjiang-yuketang-autoplayer-v1.0.0.zip.sha256)。发布包不含 `node_modules`、本地日志或登录数据；首次使用仍按下方步骤执行 `npm install`。
+
 ## 功能概览
 
 - **知识树驱动**：从实际页面读取全部知识点，按“类型=视频 且 没有完成标记”筛选待播项，不写死 108 这个数量。
@@ -43,7 +45,7 @@ npm -v
 
 ### 第二步：下载并解压项目
 
-从项目 GitHub 页面下载 ZIP 压缩包并解压，或使用 Git 克隆仓库。后续命令都要在包含 `package.json` 和 `src` 文件夹的项目根目录中执行。
+推荐在 [GitHub Releases](https://github.com/Rui757/changjiang-yuketang-autoplayer/releases/tag/v1.0.0) 下载 `changjiang-yuketang-autoplayer-v1.0.0.zip` 并解压（可用同页的 `.sha256` 文件核验完整性）。也可以在项目 GitHub 页面选择 **Code → Download ZIP**，或使用 `git clone` 获取仓库。后续命令都要在包含 `package.json` 和 `src` 文件夹的项目根目录中执行。
 
 ### 第三步：安装项目依赖
 
