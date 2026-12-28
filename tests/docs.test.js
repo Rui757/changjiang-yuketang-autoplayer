@@ -20,3 +20,13 @@ test('发布样本配置不包含远程页面身份标识或常见凭据值', ()
     assert.doesNotMatch(text, /[?&](sessionid|user_session)=/i);
   }
 });
+
+test('pnpm-lock.yaml 的 playwright-core 声明与 package.json 同步', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const lock = read('pnpm-lock.yaml');
+  assert.ok(
+    lock.includes(`specifier: ${pkg.dependencies['playwright-core']}`),
+    'pnpm-lock.yaml 的 specifier 与 package.json 不一致',
+  );
+  assert.match(lock, /playwright-core:\s+specifier: .+\s+version: \d+\.\d+\.\d+/);
+});
