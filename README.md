@@ -15,6 +15,117 @@
 - **独立配置**：全部可变参数集中在 [config.json](config.json)（基础配置）与可选的 `config.local.json`（本地覆盖）；每个配置项有相邻的 `_comment_*` 中文说明。
 - **结构化日志**：每次运行生成 `.log`、`.jsonl`、`.summary.json` 三种日志，包含待播队列、切换、进度、结束事件、完成标记、重试与最终核验。
 
+## 普通用户快速上手（推荐先看这里）
+
+如果你只想使用工具，不需要先理解 Playwright、CDP 或内部代码。按照下面步骤操作即可。**首次使用需要自行准备 Node.js、安装项目依赖，并填写自己的课程入口；不需要单独安装 Python，也不需要下载 Playwright 浏览器。**
+
+### 你需要准备什么
+
+| 项目 | 是否需要自行准备 | 说明 |
+| --- | --- | --- |
+| Windows 10/11 电脑 | 是 | 当前项目主要面向 Windows 环境。 |
+| Microsoft Edge | 是 | 请提前安装；工具会启动一个独立的 Edge 窗口。 |
+| Node.js 20 或更高版本 | 是 | 用来运行本工具。建议从 [Node.js 官网](https://nodejs.org/en/download/) 下载 LTS 版本并安装。 |
+| `playwright-core` | 否，安装依赖时自动安装 | 执行 `npm install` 后由 npm 根据项目依赖安装。它不会另行下载浏览器。 |
+| 雨课堂账号 | 是 | 需要能够正常登录并访问目标课程。工具不会替你登录。 |
+
+### 第一步：安装并检查 Node.js
+
+1. 从 [Node.js 官网](https://nodejs.org/en/download/) 下载 Windows 安装包，安装 Node.js 20 或更高版本。
+2. 打开 Windows PowerShell 或终端，分别执行：
+
+```powershell
+node -v
+npm -v
+```
+
+能显示版本号即可。如果提示命令不存在，先重新打开终端；仍不行则检查 Node.js 是否安装成功及是否加入 PATH。
+
+### 第二步：下载并解压项目
+
+从项目 GitHub 页面下载 ZIP 压缩包并解压，或使用 Git 克隆仓库。后续命令都要在包含 `package.json` 和 `src` 文件夹的项目根目录中执行。
+
+### 第三步：安装项目依赖
+
+在项目根目录打开 PowerShell，执行：
+
+```powershell
+npm install
+```
+
+等待安装完成即可。**不需要执行 `npx playwright install`**，因为项目使用 `playwright-core` 连接本机已安装的 Edge。
+
+### 第四步：填写自己的课程地址
+
+先复制一份本地配置文件，避免直接修改仓库的公共基础配置：
+
+```powershell
+Copy-Item config.json config.local.json
+notepad config.local.json
+```
+
+在打开的文件中找到 `user.courseUrl`，将占位地址替换成你自己的雨课堂课程入口完整 URL。可以从浏览器地址栏复制课程视频页地址，或使用旧版学习日志页地址。**只需要先修改课程地址；其他配置通常可以保持默认。**
+
+保存时请保持 JSON 格式：不要删除逗号或引号，也不要在 JSON 中添加 `//` 注释。`config.local.json` 已被 Git 忽略，不应上传到公开仓库；不要在配置中填写密码、Cookie 或 Token。
+
+### 第五步：启动工具专用浏览器并登录
+
+执行：
+
+```powershell
+node src/cli.js browser --config config.local.json
+```
+
+工具会打开一个独立的 Edge 窗口。首次使用时，在**这个新窗口**中手动登录雨课堂，并进入目标课程，确认页面能正常显示课程内容和知识点目录。这个窗口使用独立的浏览器配置目录，不会自动继承你平时使用的 Edge 登录状态；首次登录后，同一配置目录通常会保留登录状态。
+
+请不要关闭这个自动化浏览器窗口。遇到登录失效或安全验证时，按提示在窗口中人工处理；工具不会替你输入账号密码或绕过验证码。
+
+### 第六步：先检查课程，不会播放视频
+
+另开一个 PowerShell 窗口（保持自动化 Edge 窗口开启），在项目根目录执行：
+
+```powershell
+node src/cli.js check --config config.local.json
+node src/cli.js inspect --config config.local.json
+```
+
+`check` 用于检查配置；`inspect` 用于读取课程目录并显示待播放视频计划，不会播放视频。请先确认课程和待播视频列表正确。如果检查提示无法连接浏览器，确认第五步启动的 Edge 窗口仍在运行，并检查 `config.local.json` 中的调试端口设置是否保持默认。
+
+### 第七步：先试播一个视频
+
+确认目录无误后，先只运行一个待播视频：
+
+```powershell
+node src/cli.js run --config config.local.json --limit 1
+```
+
+这一步会真实播放一个视频。请观察它是否进入了正确知识点、是否正常播放，并在自然结束后出现完成标记。确认无误后再进行下一步。
+
+### 第八步：连续播放剩余视频
+
+```powershell
+node src/cli.js run --config config.local.json
+```
+
+运行期间建议保持自动化 Edge 窗口可见、位于前台且不要最小化；不要在该窗口中手动切换知识点或启动第二个相同任务。工具会按配置顺序处理尚未完成的视频，并在结束后核验剩余待播视频数量。
+
+如果中途停止或电脑/网络出现问题，修复原因后重新运行即可：工具会重新读取课程目录，跳过已经出现完成标记的视频，继续处理仍未完成的项目。
+
+### 日常使用时还需要配置什么？
+
+一般只需要在首次使用时填写 `config.local.json` 里的 `user.courseUrl`。以下内容通常无需修改：
+
+- `user.browser.cdpEndpoint`、`profileDir`：保持默认即可；
+- `user.selectors`：只有雨课堂页面结构改版、工具无法识别目录或播放器时才需要调整；
+- `timeoutsMs`、`retries`：只有网络环境或课程加载情况特殊时才考虑调整；
+- `coreLogic.targetSpeed`：默认原速 `1`。如果希望使用播放器本身提供的倍速，可按后文配置教程修改。
+
+如果 Edge 安装在非默认位置，或启动时提示找不到浏览器，再按后文说明修改 `user.browser.executablePath`。普通用户不需要一开始就修改 CSS 选择器或核心逻辑参数。
+
+> **重要提醒**：请遵守学校和雨课堂的平台规则。工具只通过页面目录和播放器原生控件辅助观看视频，不处理考试、签到、图文任务，也不伪造观看进度或学习记录。运行时生成的日志保存在本地 `logs/` 目录。
+
+---
+
 ## 工作原理
 
 ```text
@@ -106,9 +217,9 @@ changjiang-yuketang-autoplayer/
 
 运行时生成的 `logs/` 目录、`.browser-profile/` 目录都在 `.gitignore` 中，不应提交到 GitHub。
 
-## 快速开始
+## 命令行操作参考（进阶）
 
-下面的命令在项目目录执行。Windows PowerShell 中如 `npm run ... -- ...` 传参不习惯，可直接使用更清晰的 `node src/cli.js ...`。
+本节提供各命令的完整参数与执行细节。普通用户可先按上方“普通用户快速上手”完成首次运行。下面的命令均在项目根目录执行。Windows PowerShell 中如 `npm run ... -- ...` 传参不习惯，可直接使用 `node src/cli.js ...`。
 
 ### 1. 准备本地配置
 
@@ -256,6 +367,130 @@ node src/cli.js run --config config.local.json
 ## 完整配置文件示例
 
 下面是仓库中 [config.json](config.json) 的完整内容（每个可编辑项都有相邻中文注释；`config.example.json` 与此相同）。个人真实课程 URL、个人偏好倍速等请放到不提交的 `config.local.json`。
+
+```json
+{
+  "version": 1,
+  "_readme": "【说明】带下划线前缀的键只是中文注释，程序会忽略。user 是用户配置，coreLogic 是核心逻辑参数。修改前请先运行 npm run check 验证；敏感信息不要写入本文件。",
+
+  "user": {
+    "_comment_courseUrl": "【用途】课程入口 URL；【格式】必须是 https:// 开头的完整网址；【修改】复制你浏览器中该课程的视频页或旧版学习日志页网址。不要写入密码、Cookie 或 Token。",
+    "courseUrl": "https://changjiang.yuketang.cn/v2/web/studentLog/YOUR_CLASSROOM_ID?tab=unfinished",
+
+    "browser": {
+      "_comment_cdpEndpoint": "【用途】Playwright 连接的浏览器调试地址；【格式】http://主机:端口；【修改】与 npm run browser 使用的调试端口保持一致。",
+      "cdpEndpoint": "http://127.0.0.1:9222",
+      "_comment_profileDir": "【用途】独立浏览器配置目录，用于保存登录状态；【格式】相对项目根目录的路径；【修改】保持默认即可，该目录已被 .gitignore 排除。",
+      "profileDir": ".browser-profile",
+      "_comment_executablePath": "【用途】启动独立浏览器时使用的 Edge/Chrome 可执行文件；【格式】绝对路径字符串，Windows 反斜杠需双写为 \\\\；【修改】如安装位置不同，改为你的 msedge.exe 或 chrome.exe 实际路径。",
+      "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    },
+
+    "selectors": {
+      "_comment_courseTree": "【用途】定位课程知识树根节点；【格式】CSS 选择器；【修改】页面改版导致目录消失时，在 DevTools 中检查新的目录根节点并替换。",
+      "courseTree": ".learning-space-student-chapter-nav",
+      "_comment_leafItem": "【用途】定位知识树中每个知识点条目；【格式】CSS 选择器，按文档顺序对应实际课程顺序；【修改】选择器变化时替换，必须能匹配全部 108 个知识点条目。",
+      "leafItem": ".learning-space-student-chapter-nav .leaf-item",
+      "_comment_leafTag": "【用途】读取知识点类型（视频、图文、考试等）；【格式】相对于 leafItem 的 CSS 选择器；【修改】仅当条目内部结构变化时修改。",
+      "leafTag": ".leaf-item-tag",
+      "_comment_leafTitle": "【用途】读取知识点标题并定位要点击的文字；【格式】相对于 leafItem 的 CSS 选择器；【修改】页面改版导致标题读不到时替换。",
+      "leafTitle": ".leaf-item-title",
+      "_comment_completedMarker": "【用途】判断知识点是否已完成。存在该元素=已完成，不存在=未完成；【格式】相对于 leafItem 的 CSS 选择器；【修改】若平台更换完成图标类名，用新的唯一类名替换。",
+      "completedMarker": ".leaf-item-status .icon-yuanquangou-mianzhuang",
+      "_comment_activeLeaf": "【用途】识别当前选中的知识点；【格式】CSS 选择器；【修改】通常保持默认。",
+      "activeLeaf": ".leaf-item.is-active",
+      "_comment_unitTitle": "【用途】读取播放器上方当前知识点标题，用于确认切换正确；【格式】CSS 选择器；【修改】若标题区域改版，替换为显示当前知识点标题的元素。",
+      "unitTitle": ".unit-title",
+      "_comment_video": "【用途】定位当前 HTML5 <video> 播放器；【格式】CSS 选择器；【修改】站点换播放器时，在 DevTools 中确认新的 video 元素选择器。",
+      "video": "#video-box video",
+      "_comment_playButton": "【用途】点击以开始或恢复播放（使用网站原生播放按钮，不直接伪造播放事件）；【格式】CSS 选择器；【修改】仅当播放器控件改版时替换。",
+      "playButton": ".xt_video_player_play_btn",
+      "_comment_speedButton": "【用途】打开播放器原生倍速菜单的控件；【格式】CSS 选择器；【修改】仅当倍速控件改版时替换。",
+      "speedButton": ".xt_video_player_speed",
+      "_comment_speedLabel": "【用途】读取当前倍速文字；【格式】相对于 speedButton 的 CSS 选择器；【修改】通常保持默认。",
+      "speedLabel": ".xt_video_player_common_value",
+      "_comment_speedOption": "【用途】在倍速菜单内选择目标速度；【格式】相对于 speedButton 的 CSS 选择器，{speed} 会替换为数字（如 2、1.5）；【修改】保持 {speed} 占位符，只改周围的选择器。",
+      "speedOption": "li[data-speed=\"{speed}\"]",
+      "_comment_playerAlert": "【用途】读取播放器错误提示（如加载失败）；【格式】CSS 选择器；【修改】提示框改版时替换。",
+      "playerAlert": ".xt_alerttext",
+      "_comment_legacyUnfinishedItem": "【用途】仅当入口是旧版学习日志页时，定位“未完成”列表中的任务行；【格式】CSS 选择器；【修改】仅旧版入口页面改版时替换。",
+      "legacyUnfinishedItem": ".unfinished-study__list > .unfinished-study__item",
+      "_comment_legacyType": "【用途】读取旧版任务行类型，以挑选第一个视频进入新版学习空间；【格式】相对于 legacyUnfinishedItem 的 CSS 选择器；【修改】通常保持默认。",
+      "legacyType": ".unfinished-study__type-text",
+      "_comment_legacyGoButton": "【用途】点击旧版任务行的进入按钮；【格式】相对于 legacyUnfinishedItem 的 CSS 选择器；【修改】通常保持默认。",
+      "legacyGoButton": ".unfinished-study__arrow"
+    },
+
+    "manualIntervention": {
+      "_comment_urlIncludes": "【用途】URL 含下列任一文本时，判定为登录页/验证页并要求人工处理；【格式】字符串数组，区分大小写；【修改】只添加登录或验证页面独有的路径片段，不要写泛化的 '/'。",
+      "urlIncludes": [
+        "/web/?next=",
+        "/login"
+      ],
+      "_comment_textMarkers": "【用途】可见页面文字含下列任一标记时暂停并交还人工处理；【格式】中文字符串数组；【修改】按平台实际验证文案增删，保持文案足够具体以避免误判课程正文。",
+      "textMarkers": [
+        "请完成安全验证",
+        "请完成验证",
+        "拖动滑块",
+        "滑块验证",
+        "验证码",
+        "登录已失效",
+        "请重新登录"
+      ]
+    },
+
+    "timeoutsMs": {
+      "_comment_pageLoadTimeoutMs": "【用途】连接浏览器、打开课程入口、等待课程目录出现的总超时；【格式】正整数，毫秒；【修改】网络慢时可调大，建议 15000–120000。",
+      "pageLoadTimeoutMs": 30000,
+      "_comment_videoLoadTimeoutMs": "【用途】切换到知识点后，等待 video 元素、元数据和时长就绪的最长时间；【格式】正整数，毫秒；【修改】网络慢时调大，建议 15000–120000。",
+      "videoLoadTimeoutMs": 30000,
+      "_comment_videoPlaybackTimeoutMs": "【用途】单个视频允许播放的最长墙钟时间，防止无声卡死导致无限运行；【格式】正整数，毫秒；【修改】应大于最长视频在目标倍速下的时长，默认 90 分钟。",
+      "videoPlaybackTimeoutMs": 5400000,
+      "_comment_completionStatusTimeoutMs": "【用途】视频触发 ended 后，等待目录出现“已完成”标记的最长时间；【格式】正整数，毫秒；【修改】网络提交慢时可调大，建议 10000–120000。",
+      "completionStatusTimeoutMs": 30000,
+      "_comment_completionPollIntervalMs": "【用途】等待“已完成”标记时的读取间隔；【格式】正整数，毫秒；【修改】建议 500–3000，仅用于结束后的状态确认。",
+      "completionPollIntervalMs": 1000,
+      "_comment_playbackProgressCheckMs": "【用途】启动播放后，验证时间确实前进的观测窗口；【格式】正整数，毫秒；【修改】建议 1000–5000，过短可能误判缓冲。",
+      "playbackProgressCheckMs": 2000,
+      "_comment_loadPollIntervalMs": "【用途】等待目录/播放器加载时的读取间隔；【格式】正整数，毫秒；【修改】建议 250–1000。",
+      "loadPollIntervalMs": 500
+    },
+
+    "retries": {
+      "_comment_maxPerVideo": "【用途】每个视频失败后最多重试几次（不含首次尝试）；【格式】非负整数；【修改】默认 3 次，0 表示不重试；达到上限会停止并报错，不会无限循环。",
+      "maxPerVideo": 3,
+      "_comment_baseDelayMs": "【用途】首次重试前等待时间，后续按 backoffFactor 递增；【格式】非负整数，毫秒；【修改】网络不稳可改为 5000。",
+      "baseDelayMs": 3000,
+      "_comment_backoffFactor": "【用途】重试等待时间的递增倍数；【格式】大于等于 1 的数字；【修改】默认 1.5，即 3s、4.5s、6.75s。",
+      "backoffFactor": 1.5,
+      "_comment_maxDelayMs": "【用途】单次重试等待时间上限；【格式】非负整数，毫秒；【修改】默认 30000。",
+      "maxDelayMs": 30000
+    }
+  },
+
+  "coreLogic": {
+    "_comment_order": "【用途】选择待播放视频的排队顺序；【格式】curriculumOrder=从知识树最前面开始按目录顺序；continueFromActive=从当前选中项开始向后，到末尾后回到开头补播；【修改】默认 curriculumOrder，续播当前学习位置用 continueFromActive。",
+    "order": "curriculumOrder",
+    "_comment_targetSpeed": "【用途】期望播放倍速，必须使用播放器界面提供的倍速；【格式】数字，当前站点支持 0.5 / 1 / 1.25 / 1.5 / 2；【修改】1 表示原速；2 表示播放器原生 2 倍速。脚本不会直接写 currentTime 或伪造事件。",
+    "targetSpeed": 1,
+    "_comment_requireTargetSpeed": "【用途】是否要求倍速切换成功后继续；【格式】true/false；【修改】true 时若所选倍速不可用会按异常处理并重试，不会悄悄降速运行。",
+    "requireTargetSpeed": true,
+    "_comment_videoTypeText": "【用途】区分视频知识点的标签文字；【格式】与目录条目类型文字完全一致；【修改】默认“视频”，只有平台更改类型名称时修改。",
+    "videoTypeText": "视频",
+    "_comment_endedEvent": "【用途】判断视频自然播放结束的 HTML5 Video 事件名；【格式】浏览器事件名字符串；【修改】默认 ended，通常无需修改。",
+    "endedEvent": "ended",
+    "_comment_mediaErrorEvent": "【用途】播放器媒体出错事件名；【格式】浏览器事件名字符串；【修改】默认 error，通常无需修改。",
+    "mediaErrorEvent": "error",
+    "_comment_healthCheckIntervalMs": "【用途】视频播放期间低频健康检查（状态、卡顿、页面异常）的间隔；【格式】正整数，毫秒；【修改】默认 15000；结束判断不依赖此轮询，而由 ended 事件立即触发。",
+    "healthCheckIntervalMs": 15000,
+    "_comment_stallTimeoutMs": "【用途】未暂停但 currentTime 持续多久不前进时，判定播放卡住并重试；【格式】正整数，毫秒；【修改】默认 60000，网络差可调大。",
+    "stallTimeoutMs": 60000,
+    "_comment_pauseGraceMs": "【用途】发现视频意外暂停后，等待多久再自动点击播放恢复；【格式】正整数，毫秒；【修改】默认 8000，避免把短暂缓冲误当成暂停。",
+    "pauseGraceMs": 8000,
+    "_comment_maxResumeAttempts": "【用途】同一视频播放中最多自动恢复播放的次数；【格式】非负整数；【修改】默认 2，超过则交给外层重试/报错，避免无限点击。",
+    "maxResumeAttempts": 2,
+    "_comment_maxProgressBackwardSeconds": "【用途】允许的正常进度回退误差；明显倒退视为异常并重试；【格式】非负数字，秒；【修改】默认 3，脚本本身不执行任何拖动进度操作。",
+  on`。
 
 ```json
 {
